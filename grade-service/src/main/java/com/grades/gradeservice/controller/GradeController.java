@@ -17,8 +17,25 @@ public class GradeController {
     private GradeRepository gradeRepository;
 
     @PostMapping
-    public Grade addGrade(@RequestBody Grade grade) {
-        return gradeRepository.save(grade);
+    public ResponseEntity<?> addGrade(@RequestBody Grade grade) {
+        try {
+            // Basic validation
+            if (grade.getStudentId() == null) {
+                return ResponseEntity.badRequest().body("Student ID is required");
+            }
+            if (grade.getCourse() == null || grade.getCourse().trim().isEmpty()) {
+                return ResponseEntity.badRequest().body("Course name is required");
+            }
+            if (grade.getScore() == null || grade.getScore() < 0 || grade.getScore() > 100) {
+                return ResponseEntity.badRequest().body("Score must be between 0 and 100");
+            }
+
+            Grade savedGrade = gradeRepository.save(grade);
+            return ResponseEntity.ok(savedGrade);
+
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error adding grade: " + e.getMessage());
+        }
     }
 
     @GetMapping("/student/{studentId}")
@@ -34,8 +51,8 @@ public class GradeController {
     @GetMapping("/course/{courseName}")
     public List<Grade> getCourseGrades(@PathVariable String courseName) {
         return gradeRepository.findByCourse(courseName);
-
     }
+
     @RequestMapping(method = RequestMethod.OPTIONS)
     public ResponseEntity<?> handleOptions() {
         return ResponseEntity.ok()

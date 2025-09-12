@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Student Portal - Grade Management System</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #f8f9fa; }
+        .header { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; padding: 25px; border-radius: 15px; margin-bottom: 25px; text-align: center; }
+        .container { background: white; padding: 25px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .nav { background: #ecf0f1; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center; }
+        .nav a { margin: 0 15px; padding: 10px 20px; background: #e74c3c; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; }
+        .nav a:hover { background: #c0392b; }
+        input { margin: 10px; padding: 12px; width: 280px; border: 2px solid #bdc3c7; border-radius: 8px; font-size: 16px; }
+        button { padding: 14px 25px; background: #27ae60; color: white; border: none; border-radius: 8px; cursor: pointer; margin: 8px; font-size: 16px; font-weight: bold; }
+        button:hover { background: #229954; }
+        .result-box { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #007bff; }
+        .grade-card { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-left: 4px solid #3498db; }
+        .average-display { font-size: 1.8em; color: #27ae60; font-weight: bold; text-align: center; padding: 25px; background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); border-radius: 10px; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>🎓 Student Portal</h1>
+    <p>View Your Academic Performance</p>
+</div>
+
+<div class="nav">
+    <a href="student-portal.html">View My Grades</a>
+</div>
+
+<div class="container">
+    <h2>📚 Check Your Grades</h2>
+    <p><strong>Note:</strong> Your Student ID must be provided by your administrator.</p>
+    <input id="studentIdInput" placeholder="Enter Your Student ID" type="number">
+    <button onclick="loadStudentGrades()">View My Grades</button>
+
+    <div id="studentInfo" class="result-box"></div>
+    <div id="gradesList"></div>
+    <div id="averageDisplay" class="average-display"></div>
+</div>
+
+<script>
+    const GRADE_API = 'http://localhost:8082/grades';
+    const STUDENT_API = 'http://localhost:8081/students';
+
+    //load grades for a student
+    // Load grades for a student
+async function loadStudentGrades() {
+    const studentId = document.getElementById('studentIdInput').value;
+
+    if (!studentId) {
+        alert('Please enter your Student ID');
+        return;
+    }
+
+    // Clear previous results
+    document.getElementById('studentInfo').innerHTML = 'Loading...';
+    document.getElementById('gradesList').innerHTML = '';
+    document.getElementById('averageDisplay').innerHTML = '';
+
+    try {
+        // Get student info - Use path variable format
+        const studentResponse = await fetch(`http://localhost:8081/students/${studentId}`);
+
+        if (!studentResponse.ok) {
+            document.getElementById('studentInfo').innerHTML = '❌ Student not found. Please check your Student ID.';
+            return;
+        }
+
+        const studentInfo = await studentResponse.json();
+        displayStudentInfo(studentInfo);
+
+        // Get grades
+        const gradesResponse = await fetch(`http://localhost:8082/grades/student/${studentId}`);
+
+        if (!gradesResponse.ok) {
+            document.getElementById('gradesList').innerHTML = 'No grades found for this student.';
+            return;
+        }
+
+        const grades = await gradesResponse.json();
+        displayGrades(grades);
+
+        // Get average
+        try {
+            const averageResponse = await fetch(`http://localhost:8082/grades/student/${studentId}/average`);
+            if (averageResponse.ok) {
+                const average = await averageResponse.json();
+                displayAverage(average);
+            }
+        } catch (averageError) {
+            console.log('Average endpoint not available');
+        }
+
+    } catch (error) {
+        document.getElementById('studentInfo').innerHTML = '❌ Error loading information. Please try again.';
+        console.error('Error:', error);
+    }
+}
+
+    // Display student information
+    function displayStudentInfo(student) {
+        // Handle array response (some endpoints return arrays)
+        const studentData = Array.isArray(student) ? student[0] : student;
+
+        if (studentData && studentData.id) {
+            document.getElementById('studentInfo').innerHTML = `
+                <h3>Student Information</h3>
+                <p><strong>ID:</strong> ${studentData.id}</p>
+                <p><strong>Name:</strong> ${studentData.name || 'N/A'}</p>
+                <p><strong>Email:</strong> ${studentData.email || 'N/A'}</p>
+                <p><strong>Department:</strong> ${studentData.department || 'N/A'}</p>
+            `;
+        } else {
+            document.getElementById('studentInfo').innerHTML = '❌ Student data not available.';
+        }
+    }
+
+    // Display grades
+    function displayGrades(grades) {
+        if (!grades || grades.length === 0) {
+            document.getElementById('gradesList').innerHTML = '<div class="result-box">No grades found for this student.</div>';
+            return;
+        }
+
+        let html = '<h3>Course Grades</h3>';
+        grades.forEach(grade => {
+            // Determine grade color based on score
+            let gradeColor = '#e74c3c'; // red for low grades
+            if (grade.score >= 80) gradeColor = '#27ae60'; // green for high grades
+            else if (grade.score >= 60) gradeColor = '#f39c12'; // orange for medium grades
+
+            html += `
+                <div class="grade-card">
+                    <div style="font-size: 1.2em; font-weight: bold; color: #2c3e50;">${grade.course}</div>
+                    <div style="font-size: 1.5em; font-weight: bold; color: ${gradeColor};">${grade.score}%</div>
+                    <div>Semester: ${grade.semester}</div>
+                </div>
+            `;
+        });
+
+        document.getElementById('gradesList').innerHTML = html;
+    }
+
+    // Display average
+    function displayAverage(average) {
+        if (average !== null && average !== undefined) {
+            // Determine average color
+            let averageColor = '#e74c3c';
+            if (average >= 80) averageColor = '#27ae60';
+            else if (average >= 60) averageColor = '#f39c12';
+
+            document.getElementById('averageDisplay').innerHTML = `
+                Overall Average: <span style="color: ${averageColor};">${average.toFixed(2)}%</span>
+            `;
+        } else {
+            document.getElementById('averageDisplay').innerHTML = 'Average not available';
+        }
+    }
+</script>
+</body>
+</html>

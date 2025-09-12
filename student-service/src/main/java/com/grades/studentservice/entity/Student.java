@@ -5,8 +5,7 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "students")
 public class Student {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id  // REMOVED @GeneratedValue - allows manual ID setting
     private Long id;
 
     private String name;
@@ -17,7 +16,8 @@ public class Student {
     public Student() {
     }
 
-    public Student(String name, String email, String department) {
+    public Student(Long id, String name, String email, String department) {
+        this.id = id;
         this.name = name;
         this.email = email;
         this.department = department;
@@ -56,7 +56,6 @@ public class Student {
         this.department = department;
     }
 
-    // toString method
     @Override
     public String toString() {
         return "Student{" +

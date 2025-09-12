@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface StudentRepository extends JpaRepository<Student, Long> {
     List<Student> findByDepartment(String department);
+    boolean existsById(Long id);  // ADD THIS METHOD
 }
