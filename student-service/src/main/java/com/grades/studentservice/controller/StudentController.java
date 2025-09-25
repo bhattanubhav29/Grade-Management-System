@@ -1,11 +1,11 @@
 package com.grades.studentservice.controller;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import com.grades.studentservice.entity.Student;
-import com.grades.studentservice.repository.StudentRepository;
+import com.grades.studentservice.dto.StudentDTO;
+import com.grades.studentservice.service.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -15,33 +15,28 @@ import java.util.Optional;
 public class StudentController {
 
     @Autowired
-    private StudentRepository studentRepository;
+    private StudentService studentService;
 
     @GetMapping
-    public List<Student> getAllStudents() {
-        return studentRepository.findAll();
+    public ResponseEntity<List<StudentDTO>> getAllStudents() {
+        return ResponseEntity.ok(studentService.getAllStudents());
     }
 
-    // FIXED: Added missing endpoint to get student by ID
     @GetMapping("/{id}")
-    public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
-        Optional<Student> student = studentRepository.findById(id);
+    public ResponseEntity<StudentDTO> getStudentById(@PathVariable Long id) {
+        Optional<StudentDTO> student = studentService.getStudentById(id);
         return student.map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Student createStudent(@RequestBody Student student) {
-        // Check if student with ID already exists
-        if (student.getId() != null && studentRepository.existsById(student.getId())) {
-            throw new RuntimeException("Student with ID " + student.getId() + " already exists");
-        }
-        return studentRepository.save(student);
+    public ResponseEntity<StudentDTO> createStudent(@RequestBody StudentDTO dto) {
+        return ResponseEntity.ok(studentService.createStudent(dto));
     }
 
     @GetMapping("/department/{department}")
-    public List<Student> getStudentsByDepartment(@PathVariable String department) {
-        return studentRepository.findByDepartment(department);
+    public ResponseEntity<List<StudentDTO>> getStudentsByDepartment(@PathVariable String department) {
+        return ResponseEntity.ok(studentService.getStudentsByDepartment(department));
     }
 
     @RequestMapping(method = RequestMethod.OPTIONS)

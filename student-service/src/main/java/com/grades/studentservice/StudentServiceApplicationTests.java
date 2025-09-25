@@ -10,9 +10,9 @@ public class StudentServiceApplicationTests {
         try {
             // Test that application can start
             StudentServiceApplication.main(new String[]{});
-            System.out.println("✅ Test PASSED: Application started successfully!");
+            System.out.println(" Test PASSED: Application started successfully!");
         } catch (Exception e) {
-            System.out.println("❌ Test FAILED: " + e.getMessage());
+            System.out.println(" Test FAILED: " + e.getMessage());
         }
     }
 }

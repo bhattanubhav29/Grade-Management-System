@@ -19,7 +19,7 @@
 </head>
 <body>
 <div class="header">
-    <h1>🎓 Student Portal</h1>
+    <h1> Student Portal</h1>
     <p>View Your Academic Performance</p>
 </div>
 
@@ -28,7 +28,7 @@
 </div>
 
 <div class="container">
-    <h2>📚 Check Your Grades</h2>
+    <h2> Check Your Grades</h2>
     <p><strong>Note:</strong> Your Student ID must be provided by your administrator.</p>
     <input id="studentIdInput" placeholder="Enter Your Student ID" type="number">
     <button onclick="loadStudentGrades()">View My Grades</button>
@@ -62,7 +62,7 @@ async function loadStudentGrades() {
         const studentResponse = await fetch(`http://localhost:8081/students/${studentId}`);
 
         if (!studentResponse.ok) {
-            document.getElementById('studentInfo').innerHTML = '❌ Student not found. Please check your Student ID.';
+            document.getElementById('studentInfo').innerHTML = ' Student not found. Please check your Student ID.';
             return;
         }
 
@@ -92,7 +92,7 @@ async function loadStudentGrades() {
         }
 
     } catch (error) {
-        document.getElementById('studentInfo').innerHTML = '❌ Error loading information. Please try again.';
+        document.getElementById('studentInfo').innerHTML = ' Error loading information. Please try again.';
         console.error('Error:', error);
     }
 }
@@ -111,7 +111,7 @@ async function loadStudentGrades() {
                 <p><strong>Department:</strong> ${studentData.department || 'N/A'}</p>
             `;
         } else {
-            document.getElementById('studentInfo').innerHTML = '❌ Student data not available.';
+            document.getElementById('studentInfo').innerHTML = ' Student data not available.';
         }
     }
 

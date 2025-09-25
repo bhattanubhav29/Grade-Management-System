@@ -1,11 +1,11 @@
 package com.grades.gradeservice.controller;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import com.grades.gradeservice.entity.Grade;
-import com.grades.gradeservice.repository.GradeRepository;
+import com.grades.gradeservice.dto.GradeDTO;
+import com.grades.gradeservice.service.GradeService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -14,51 +14,33 @@ import java.util.List;
 public class GradeController {
 
     @Autowired
-    private GradeRepository gradeRepository;
+    private GradeService gradeService;
 
     @PostMapping
-    public ResponseEntity<?> addGrade(@RequestBody Grade grade) {
+    public ResponseEntity<?> addGrade(@RequestBody GradeDTO dto) {
         try {
-            // Basic validation
-            if (grade.getStudentId() == null) {
-                return ResponseEntity.badRequest().body("Student ID is required");
-            }
-            if (grade.getCourse() == null || grade.getCourse().trim().isEmpty()) {
-                return ResponseEntity.badRequest().body("Course name is required");
-            }
-            if (grade.getScore() == null || grade.getScore() < 0 || grade.getScore() > 100) {
-                return ResponseEntity.badRequest().body("Score must be between 0 and 100");
-            }
+            if (dto.getStudentId() == null) return ResponseEntity.badRequest().body("Student ID is required");
+            if (dto.getCourse() == null || dto.getCourse().trim().isEmpty()) return ResponseEntity.badRequest().body("Course name is required");
+            if (dto.getScore() == null || dto.getScore() < 0 || dto.getScore() > 100) return ResponseEntity.badRequest().body("Score must be between 0 and 100");
 
-            Grade savedGrade = gradeRepository.save(grade);
-            return ResponseEntity.ok(savedGrade);
-
+            return ResponseEntity.ok(gradeService.addGrade(dto));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error adding grade: " + e.getMessage());
         }
     }
 
     @GetMapping("/student/{studentId}")
-    public List<Grade> getStudentGrades(@PathVariable Long studentId) {
-        return gradeRepository.findByStudentId(studentId);
+    public ResponseEntity<List<GradeDTO>> getStudentGrades(@PathVariable Long studentId) {
+        return ResponseEntity.ok(gradeService.getGradesByStudent(studentId));
     }
 
     @GetMapping("/student/{studentId}/average")
-    public Double getStudentAverage(@PathVariable Long studentId) {
-        return gradeRepository.findAverageByStudentId(studentId);
+    public ResponseEntity<Double> getStudentAverage(@PathVariable Long studentId) {
+        return ResponseEntity.ok(gradeService.getStudentAverage(studentId));
     }
 
     @GetMapping("/course/{courseName}")
-    public List<Grade> getCourseGrades(@PathVariable String courseName) {
-        return gradeRepository.findByCourse(courseName);
-    }
-
-    @RequestMapping(method = RequestMethod.OPTIONS)
-    public ResponseEntity<?> handleOptions() {
-        return ResponseEntity.ok()
-                .header("Access-Control-Allow-Origin", "*")
-                .header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-                .header("Access-Control-Allow-Headers", "*")
-                .build();
+    public ResponseEntity<List<GradeDTO>> getCourseGrades(@PathVariable String courseName) {
+        return ResponseEntity.ok(gradeService.getGradesByCourse(courseName));
     }
 }
